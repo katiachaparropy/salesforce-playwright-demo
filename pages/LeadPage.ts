@@ -32,7 +32,7 @@ export class LeadPage extends BasePage {
     this.lastName = this.dialog.getByRole('textbox', { name: 'Last Name' });
     this.firstName = this.dialog.getByRole('textbox', { name: 'First Name' });
     this.company = this.dialog.getByLabel('Company');
-    this.email = this.dialog.locator('input[type="email"]');
+    this.email = this.dialog.getByLabel('Email', { exact: true });
     this.phone = this.dialog.getByRole('textbox', { name: 'Phone' });
     this.saveButton = this.dialog.getByRole('button', { name: 'Save', exact: true });
     this.requiredFieldErrors = this.dialog.getByText('Complete this field.');
