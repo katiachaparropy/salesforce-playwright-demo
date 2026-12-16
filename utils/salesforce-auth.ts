@@ -36,27 +36,29 @@ const b64url = (input: string | Buffer): string => Buffer.from(input).toString('
  */
 export async function fetchJwtSession(request: APIRequestContext): Promise<SalesforceSession> {
   const instanceUrl = requireEnv('SF_INSTANCE_URL');
-  const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-  const claims = b64url(JSON.stringify({
-    iss: requireEnv('SF_CLIENT_ID'),
-    sub: requireEnv('SF_USERNAME'),
-    aud: instanceUrl,
-    exp: Math.floor(Date.now() / 1000) + 180,
-  }));
-  const signature = createSign('RSA-SHA256').update(`${header}.${claims}`).sign(requireEnv('SF_JWT_PRIVATE_KEY'));
+  // Salesforce accepts the My Domain URL or the generic login host as audience/endpoint; try both if one is rejected.
+  const endpoints = [instanceUrl, 'https://login.salesforce.com'];
+  const failures: string[] = [];
 
-  const request_ = () => request.post(`${instanceUrl}/services/oauth2/token`, {
-    form: { grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${header}.${claims}.${b64url(signature)}` },
-  });
-  // Salesforce answers "unknown_error / retry your request" while a new certificate or app change propagates.
-  let res = await request_();
-  for (let attempt = 1; attempt <= 4 && res.status() === 400 && (await res.text()).includes('retry your request'); attempt++) {
-    await new Promise((r) => setTimeout(r, attempt * 5_000));
-    res = await request_();
+  for (const endpoint of endpoints) {
+    const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+    const claims = b64url(JSON.stringify({
+      iss: requireEnv('SF_CLIENT_ID'),
+      sub: requireEnv('SF_USERNAME'),
+      aud: endpoint,
+      exp: Math.floor(Date.now() / 1000) + 180,
+    }));
+    const signature = createSign('RSA-SHA256').update(`${header}.${claims}`).sign(requireEnv('SF_JWT_PRIVATE_KEY'));
+    const res = await request.post(`${endpoint}/services/oauth2/token`, {
+      form: { grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${header}.${claims}.${b64url(signature)}` },
+    });
+    if (res.ok()) {
+      const body = await res.json();
+      return { accessToken: body.access_token, instanceUrl: body.instance_url ?? instanceUrl, scope: body.scope };
+    }
+    failures.push(`${new URL(endpoint).host} -> HTTP ${res.status()} ${await res.text()}`);
   }
-  expect(res.ok(), `JWT token request failed (${res.status()}): ${await res.text()}`).toBeTruthy();
-  const body = await res.json();
-  return { accessToken: body.access_token, instanceUrl: body.instance_url ?? instanceUrl, scope: body.scope };
+  throw new Error(`JWT token request failed: ${failures.join(' | ')}`);
 }
 
 /** URL that turns an access token into a browser session and lands on `retPath`. */
