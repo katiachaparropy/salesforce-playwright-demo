@@ -15,7 +15,8 @@ jobs:
       SF_CLIENT_ID: ${{ secrets.SF_CLIENT_ID }}
       SF_CLIENT_SECRET: ${{ secrets.SF_CLIENT_SECRET }}
       SF_USERNAME: ${{ secrets.SF_USERNAME }}
-      SF_JWT_PRIVATE_KEY: ${{ secrets.SF_JWT_PRIVATE_KEY }}
+      SF_PASSWORD: ${{ secrets.SF_PASSWORD }}
+      SF_MFA_SECRET: ${{ secrets.SF_MFA_SECRET }}
     steps:
       - uses: actions/checkout@v4
 
@@ -33,7 +34,7 @@ jobs:
       - name: Check required secrets
         run: |
           missing=0
-          for name in SF_INSTANCE_URL SF_CLIENT_ID SF_CLIENT_SECRET SF_USERNAME SF_JWT_PRIVATE_KEY; do
+          for name in SF_INSTANCE_URL SF_CLIENT_ID SF_CLIENT_SECRET SF_USERNAME SF_PASSWORD; do
             if [ -z "${!name}" ]; then echo "::error::Missing repository secret $name"; missing=1; fi
           done
           exit $missing

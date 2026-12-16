@@ -7,7 +7,7 @@ dotenv.config({ quiet: true });
 /**
  * UI tests drive Salesforce Lightning (Chromium only).
  * API tests call the Salesforce REST API directly.
- * API auth: OAuth 2.0 Client Credentials. UI auth: JWT Bearer + frontdoor.jsp (no login screen, no MFA).
+ * Both authenticate with OAuth 2.0 Client Credentials (no login screen, no MFA).
  */
 export default defineConfig({
   testDir: './tests',
@@ -31,9 +31,17 @@ export default defineConfig({
 
   projects: [
     {
+      // Logs in once and saves the browser session for every UI test.
+      name: 'setup',
+      testDir: './tests/ui',
+      testMatch: /auth\.setup\.ts/,
+      use: { ...devices['Desktop Chrome'], baseURL: process.env.SF_INSTANCE_URL },
+    },
+    {
       name: 'ui',
       testDir: './tests/ui',
-      use: { ...devices['Desktop Chrome'], baseURL: process.env.SF_INSTANCE_URL },
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Chrome'], baseURL: process.env.SF_INSTANCE_URL, storageState: 'playwright/.auth/user.json' },
     },
     {
       name: 'api',
