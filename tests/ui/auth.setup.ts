@@ -10,9 +10,19 @@ const authFile = 'playwright/.auth/user.json';
  */
 setup('log in and save session', async ({ page }) => {
   await page.goto(`${requireEnv('SF_INSTANCE_URL')}/`);
-  await page.getByLabel('Username').fill(requireEnv('SF_USERNAME'));
-  await page.getByLabel('Password').fill(requireEnv('SF_PASSWORD'));
-  await page.getByRole('button', { name: 'Log In' }).click();
+  await page.locator('#username').fill(requireEnv('SF_USERNAME'));
+  try {
+    await page.locator('#password').fill(requireEnv('SF_PASSWORD'), { timeout: 20_000 });
+  } catch {
+    // Describe the screen we are on (no values, no URL query) so the failure is actionable.
+    const here = new URL(page.url());
+    const buttons = await page.getByRole('button').allInnerTexts();
+    const links = await page.getByRole('link').allInnerTexts();
+    const body = (await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 300);
+    throw new Error(`Password field not found at ${here.origin}${here.pathname} (title: "${await page.title()}"). ` +
+      `Buttons: ${JSON.stringify(buttons)}. Links: ${JSON.stringify(links.slice(0, 8))}. Text: "${body}"`);
+  }
+  await page.locator('#Login').click();
 
   // Two possible outcomes: straight to Lightning, or an MFA code prompt.
   const lightning = page.waitForURL(/lightning\.force\.com\/lightning\//, { timeout: 60_000 }).then(() => 'home' as const);
