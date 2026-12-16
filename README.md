@@ -81,6 +81,14 @@ npm run report        # open the HTML report
 
 The workflow runs on every push. Add these **repository secrets** (Settings → Secrets and variables → Actions): `SF_INSTANCE_URL`, `SF_CLIENT_ID`, `SF_CLIENT_SECRET`, `SF_USERNAME`, `SF_PASSWORD` and, if the user has MFA, `SF_MFA_SECRET`. The HTML report is uploaded as the `playwright-report` artifact.
 
+## Test evidence
+
+Every run produces an HTML report with each test's steps and timing, plus a screenshot of each UI test (video and trace are kept when a test fails). In CI it is uploaded as the **`playwright-report`** artifact (Actions → the run → Artifacts, kept 14 days). To browse it locally:
+
+```bash
+npx playwright show-report path/to/unzipped/playwright-report
+```
+
 ## Contact
 
 Available for Salesforce and Playwright automation work on Upwork.

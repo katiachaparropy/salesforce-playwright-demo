@@ -23,7 +23,8 @@ export default defineConfig({
 
   use: {
     trace: 'on-first-retry',
-    screenshot: 'only-on-failure',
+    // Evidence for every UI test (passing ones too); API tests have no page, their evidence is the report's steps.
+    screenshot: 'on',
     video: 'retain-on-failure',
     actionTimeout: 20_000,
     navigationTimeout: 60_000,
