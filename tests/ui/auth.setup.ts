@@ -42,7 +42,11 @@ setup('log in and save session', async ({ page }) => {
   const codeInput = page.getByLabel('Verification Code');
   const mfa = codeInput.waitFor({ state: 'visible', timeout: 60_000 }).then(() => 'mfa' as const);
   const outcome = await Promise.race([lightning, mfa]).catch(async () => {
-    throw new Error(`Login stopped: neither Lightning nor an MFA prompt appeared. Screen: ${await describeScreen(page)}`);
+    const u = process.env.SF_USERNAME ?? '';
+    const pw = process.env.SF_PASSWORD ?? '';
+    const shape = `username: length=${u.length} hasAt=${u.includes('@')} edgeWhitespace=${u !== u.trim()}; ` +
+      `password: length=${pw.length} edgeWhitespace=${pw !== pw.trim()} innerWhitespace=${/\s/.test(pw.trim())}`;
+    throw new Error(`Login stopped: neither Lightning nor an MFA prompt appeared. Credential shape (no values): ${shape}. Screen: ${await describeScreen(page)}`);
   });
 
   if (outcome === 'mfa') {
