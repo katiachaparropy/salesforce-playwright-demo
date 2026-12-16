@@ -45,9 +45,15 @@ export async function fetchJwtSession(request: APIRequestContext): Promise<Sales
   }));
   const signature = createSign('RSA-SHA256').update(`${header}.${claims}`).sign(requireEnv('SF_JWT_PRIVATE_KEY'));
 
-  const res = await request.post(`${instanceUrl}/services/oauth2/token`, {
+  const request_ = () => request.post(`${instanceUrl}/services/oauth2/token`, {
     form: { grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${header}.${claims}.${b64url(signature)}` },
   });
+  // Salesforce answers "unknown_error / retry your request" while a new certificate or app change propagates.
+  let res = await request_();
+  for (let attempt = 1; attempt <= 4 && res.status() === 400 && (await res.text()).includes('retry your request'); attempt++) {
+    await new Promise((r) => setTimeout(r, attempt * 5_000));
+    res = await request_();
+  }
   expect(res.ok(), `JWT token request failed (${res.status()}): ${await res.text()}`).toBeTruthy();
   const body = await res.json();
   return { accessToken: body.access_token, instanceUrl: body.instance_url ?? instanceUrl, scope: body.scope };
