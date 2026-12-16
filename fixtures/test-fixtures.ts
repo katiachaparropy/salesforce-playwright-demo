@@ -57,7 +57,13 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   // UI: skip the login screen by exchanging the access token for a browser session (frontdoor.jsp).
   page: async ({ page, session }, use) => {
     await page.goto(frontdoorUrl(session, '/lightning/page/home'));
-    await page.waitForURL(/lightning\.force\.com\/lightning\//, { timeout: 60_000 });
+    try {
+      await page.waitForURL(/lightning\.force\.com\/lightning\//, { timeout: 60_000 });
+    } catch {
+      // Report where frontdoor ended up (path only: the URL query may carry the session id).
+      const here = new URL(page.url());
+      throw new Error(`frontdoor login did not reach Lightning. Stuck at ${here.origin}${here.pathname} (title: "${await page.title()}")`);
+    }
     await use(page);
   },
 

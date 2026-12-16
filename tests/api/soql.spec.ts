@@ -47,7 +47,9 @@ test.describe('SOQL queries', () => {
     await sf.delete('Account', id);
     expect((await sf.query(`SELECT Id FROM Account WHERE Id = '${id}'`)).totalSize).toBe(0);
     // ...but it is in the recycle bin until it is purged.
-    expect((await sf.query(`SELECT Id FROM Account WHERE Id = '${id}' AND IsDeleted = true ALL ROWS`)).totalSize).toBe(1);
+    const all = await sf.queryAllRaw(`SELECT Id, IsDeleted FROM Account WHERE Id = '${id}'`);
+    expect(all.status(), await all.text()).toBe(200);
+    expect((await all.json()).records).toMatchObject([{ Id: id, IsDeleted: true }]);
   });
 
   test('rejects malformed SOQL', async ({ sf }) => {

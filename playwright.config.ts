@@ -17,7 +17,9 @@ export default defineConfig({
   workers: process.env.CI ? 2 : undefined,
   timeout: 90_000,
   expect: { timeout: 15_000 },
-  reporter: [['html', { open: 'never' }], ['list']],
+  reporter: process.env.CI
+    ? [['html', { open: 'never' }], ['list'], ['github']]
+    : [['html', { open: 'never' }], ['list']],
 
   use: {
     trace: 'on-first-retry',

@@ -40,6 +40,10 @@ export class SalesforceApi {
   queryRaw(soql: string): Promise<APIResponse> {
     return this.request.get(`${this.base}/query`, { params: { q: soql } });
   }
+  /** Like query, but also returns deleted and archived rows (REST requires /queryAll for ALL ROWS semantics). */
+  queryAllRaw(soql: string): Promise<APIResponse> {
+    return this.request.get(`${this.base}/queryAll`, { params: { q: soql } });
+  }
 
   private async ensure(res: APIResponse, action: string): Promise<void> {
     if (!res.ok()) {

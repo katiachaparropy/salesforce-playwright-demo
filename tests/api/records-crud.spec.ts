@@ -51,7 +51,8 @@ test.describe('Records CRUD via REST API', () => {
 
   test('rejects an invalid picklist value', async ({ sf, prefix }) => {
     const res = await sf.createRaw('Opportunity', { ...buildOpportunity(prefix, ''), AccountId: undefined, StageName: 'Not A Stage' });
-    expect(res.status()).toBe(400);
-    expect((await res.json())[0].errorCode).toBe('INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST');
+    const body = await res.json();
+    expect(res.status(), JSON.stringify(body)).toBe(400);
+    expect(body[0].errorCode, JSON.stringify(body)).toBe('INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST');
   });
 });
