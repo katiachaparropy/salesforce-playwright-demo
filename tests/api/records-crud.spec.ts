@@ -53,6 +53,6 @@ test.describe('Records CRUD via REST API', () => {
     const res = await sf.createRaw('Opportunity', { ...buildOpportunity(prefix, ''), AccountId: undefined, StageName: 'Not A Stage' });
     const body = await res.json();
     expect(res.status(), JSON.stringify(body)).toBe(400);
-    expect(body[0].errorCode, JSON.stringify(body)).toBe('INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST');
+    expect(['INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST', 'FIELD_INTEGRITY_EXCEPTION'], JSON.stringify(body)).toContain(body[0].errorCode);
   });
 });

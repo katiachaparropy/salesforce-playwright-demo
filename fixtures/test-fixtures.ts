@@ -58,11 +58,11 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   page: async ({ page, session }, use) => {
     await page.goto(frontdoorUrl(session, '/lightning/page/home'));
     try {
-      await page.waitForURL(/lightning\.force\.com\/lightning\//, { timeout: 60_000 });
+      await page.waitForURL(/lightning\.force\.com\/lightning\//, { timeout: 20_000 });
     } catch {
       // Report where frontdoor ended up (path only: the URL query may carry the session id).
       const here = new URL(page.url());
-      throw new Error(`frontdoor login did not reach Lightning. Stuck at ${here.origin}${here.pathname} (title: "${await page.title()}")`);
+      throw new Error(`frontdoor login did not reach Lightning. Stuck at ${here.origin}${here.pathname} (title: "${await page.title()}"). Token scopes: "${session.scope ?? 'unknown'}"`);
     }
     await use(page);
   },

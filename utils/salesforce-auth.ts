@@ -4,6 +4,8 @@ import { requireEnv } from './env';
 export interface SalesforceSession {
   accessToken: string;
   instanceUrl: string;
+  /** Space-separated OAuth scopes granted to the token (not a secret). */
+  scope?: string;
 }
 
 /**
@@ -21,7 +23,7 @@ export async function fetchSession(request: APIRequestContext): Promise<Salesfor
   });
   expect(res.ok(), `Token request failed (${res.status()}): ${await res.text()}`).toBeTruthy();
   const body = await res.json();
-  return { accessToken: body.access_token, instanceUrl: body.instance_url ?? instanceUrl };
+  return { accessToken: body.access_token, instanceUrl: body.instance_url ?? instanceUrl, scope: body.scope };
 }
 
 /** URL that turns an access token into a browser session and lands on `retPath`. */
