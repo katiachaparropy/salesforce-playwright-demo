@@ -1,8 +1,17 @@
-import { test as setup, expect } from '@playwright/test';
+import { test as setup, expect, Page } from '@playwright/test';
 import { authenticator } from 'otplib';
 import { requireEnv } from '../../utils/env';
 
 const authFile = 'playwright/.auth/user.json';
+
+/** Describes the current screen (path, title, visible text, inputs) without values or URL query, for actionable failures. */
+async function describeScreen(page: Page): Promise<string> {
+  const here = new URL(page.url());
+  const text = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 400);
+  const inputs = await page.locator('input:visible').evaluateAll((els) =>
+    els.map((e) => `${(e as HTMLInputElement).type}#${e.id || (e as HTMLInputElement).name}`));
+  return `${here.origin}${here.pathname} (title: "${await page.title()}"). Inputs: ${JSON.stringify(inputs)}. Text: "${text}"`;
+}
 
 /**
  * Logs in once through the Salesforce login page and saves the session (cookies) for all UI tests.
@@ -33,8 +42,7 @@ setup('log in and save session', async ({ page }) => {
   const codeInput = page.getByLabel('Verification Code');
   const mfa = codeInput.waitFor({ state: 'visible', timeout: 60_000 }).then(() => 'mfa' as const);
   const outcome = await Promise.race([lightning, mfa]).catch(async () => {
-    const here = new URL(page.url());
-    throw new Error(`Login stopped at ${here.origin}${here.pathname} (title: "${await page.title()}"): neither Lightning nor an MFA prompt appeared.`);
+    throw new Error(`Login stopped: neither Lightning nor an MFA prompt appeared. Screen: ${await describeScreen(page)}`);
   });
 
   if (outcome === 'mfa') {
@@ -44,8 +52,7 @@ setup('log in and save session', async ({ page }) => {
     await codeInput.fill(authenticator.generate(requireEnv('SF_MFA_SECRET').replace(/\s+/g, '')));
     await page.getByRole('button', { name: 'Verify' }).click();
     await page.waitForURL(/lightning\.force\.com\/lightning\//, { timeout: 60_000 }).catch(async () => {
-      const here = new URL(page.url());
-      throw new Error(`MFA code was not accepted. Stopped at ${here.origin}${here.pathname} (title: "${await page.title()}"). ` +
+      throw new Error(`MFA code was not accepted. Screen: ${await describeScreen(page)}. ` +
         'A "Verify Your Identity" email code (new IP) is different from MFA: add a trusted IP range or use a different approach.');
     });
   }
