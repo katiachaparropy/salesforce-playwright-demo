@@ -57,4 +57,3 @@ test.describe('Records CRUD via REST API', () => {
     expect(body[0].fields).toContain('Email');
   });
 });
-});
