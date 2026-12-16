@@ -1,5 +1,6 @@
 import { Locator, Page, expect } from '@playwright/test';
 import { BasePage } from './BasePage';
+import { describeScreen } from '../utils/diagnostics';
 
 /** The "Convert Lead" screen (Account + Contact + Opportunity). */
 export class LeadConvertPage extends BasePage {
@@ -16,7 +17,11 @@ export class LeadConvertPage extends BasePage {
 
   /** Account and Contact default to "Create New"; only the opportunity name is set explicitly. */
   async convert(opportunityName: string): Promise<void> {
-    await expect(this.opportunityName).toBeVisible({ timeout: 45_000 });
+    try {
+      await expect(this.opportunityName).toBeVisible({ timeout: 45_000 });
+    } catch {
+      throw new Error(`Convert screen did not show "Opportunity Name". Screen: ${await describeScreen(this.page)}`);
+    }
     await this.opportunityName.fill(opportunityName);
     await this.convertButton.click();
     await expect(this.successMessage).toBeVisible({ timeout: 45_000 });

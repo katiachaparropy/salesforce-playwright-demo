@@ -7,6 +7,7 @@ test.describe('Lead form validation', () => {
 
     // Last Name and Company are required on Lead.
     await expect(leadPage.requiredFieldErrors).toHaveCount(2);
+    await expect(leadPage.errorBanner).toBeVisible();
     await expect(leadPage.dialog).toBeVisible();
     await expect(page).not.toHaveURL(/\/lightning\/r\/Lead\//);
   });
