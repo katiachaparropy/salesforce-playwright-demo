@@ -1,0 +1,68 @@
+import { Locator, Page, expect } from '@playwright/test';
+import { BasePage } from './BasePage';
+
+export interface LeadFormData {
+  firstName?: string;
+  lastName?: string;
+  company?: string;
+  email?: string;
+  phone?: string;
+}
+
+export class LeadPage extends BasePage {
+  readonly dialog: Locator;
+  readonly lastName: Locator;
+  readonly firstName: Locator;
+  readonly company: Locator;
+  readonly email: Locator;
+  readonly phone: Locator;
+  readonly saveButton: Locator;
+  readonly requiredFieldErrors: Locator;
+  readonly convertButton: Locator;
+
+  constructor(page: Page) {
+    super(page);
+    this.dialog = page.getByRole('dialog');
+    this.lastName = this.dialog.getByRole('textbox', { name: 'Last Name' });
+    this.firstName = this.dialog.getByRole('textbox', { name: 'First Name' });
+    this.company = this.dialog.getByRole('textbox', { name: 'Company' });
+    this.email = this.dialog.getByRole('textbox', { name: 'Email' });
+    this.phone = this.dialog.getByRole('textbox', { name: 'Phone' });
+    this.saveButton = this.dialog.getByRole('button', { name: 'Save', exact: true });
+    this.requiredFieldErrors = this.dialog.getByText('Complete this field.');
+    this.convertButton = page.getByRole('button', { name: 'Convert', exact: true });
+  }
+
+  async openNewLeadForm(): Promise<void> {
+    await this.open('/lightning/o/Lead/new');
+    await expect(this.lastName).toBeVisible({ timeout: 45_000 });
+  }
+
+  async fillForm(data: LeadFormData): Promise<void> {
+    if (data.firstName !== undefined) await this.firstName.fill(data.firstName);
+    if (data.lastName !== undefined) await this.lastName.fill(data.lastName);
+    if (data.company !== undefined) await this.company.fill(data.company);
+    if (data.email !== undefined) await this.email.fill(data.email);
+    if (data.phone !== undefined) await this.phone.fill(data.phone);
+  }
+
+  /** Creates a lead through the UI and returns its record id once the record page has loaded. */
+  async createLead(data: LeadFormData): Promise<string> {
+    await this.openNewLeadForm();
+    await this.fillForm(data);
+    await this.saveButton.click();
+    await this.page.waitForURL(/\/lightning\/r\/Lead\/[a-zA-Z0-9]{15,18}\/view/);
+    return this.recordIdFromUrl();
+  }
+
+  /** Opens the Convert screen from the lead record page (button, or the overflow menu if it is collapsed). */
+  async startConversion(): Promise<void> {
+    await expect(this.convertButton.or(this.page.getByRole('button', { name: 'Show more actions' })).first()).toBeVisible();
+    if (!(await this.convertButton.isVisible())) {
+      await this.page.getByRole('button', { name: 'Show more actions' }).click();
+      await this.page.getByRole('menuitem', { name: 'Convert' }).click();
+    } else {
+      await this.convertButton.click();
+    }
+  }
+}

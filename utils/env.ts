@@ -1,0 +1,10 @@
+/** Reads a required environment variable and fails with an actionable message (never prints values). */
+export function requireEnv(name: 'SF_INSTANCE_URL' | 'SF_CLIENT_ID' | 'SF_CLIENT_SECRET'): string {
+  const value = process.env[name]?.trim();
+  if (!value) {
+    throw new Error(
+      `Missing environment variable ${name}. Set it in .env (local) or as a GitHub Actions secret (CI). See .env.example.`,
+    );
+  }
+  return name === 'SF_INSTANCE_URL' ? value.replace(/\/+$/, '') : value;
+}
