@@ -51,7 +51,7 @@ export class LeadPage extends BasePage {
     await this.openNewLeadForm();
     await this.fillForm(data);
     await this.saveButton.click();
-    await this.page.waitForURL(/\/lightning\/r\/Lead\/[a-zA-Z0-9]{15,18}\/view/);
+    await this.page.waitForURL(/\/lightning\/r\/(?:Lead\/)?00Q[a-zA-Z0-9]{12,15}\/view/);
     return this.recordIdFromUrl();
   }
 

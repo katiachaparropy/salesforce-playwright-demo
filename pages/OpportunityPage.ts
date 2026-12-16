@@ -32,8 +32,8 @@ export class OpportunityPage extends BasePage {
     await this.stageStep('Closed').click();
     await this.page.getByRole('button', { name: 'Select Closed Stage' }).click();
     await expect(this.closedStageDialog).toBeVisible();
-    await this.closedStageDialog.getByRole('combobox', { name: 'Stage' }).click();
-    await this.page.getByRole('option', { name: outcome, exact: true }).click();
+    // The stage field in this dialog is a native <select>.
+    await this.closedStageDialog.getByRole('combobox', { name: 'Stage' }).selectOption({ label: outcome });
     await this.closedStageDialog.getByRole('button', { name: /^(Done|Save)$/ }).click();
     await expect(this.closedStageDialog).toBeHidden();
   }
