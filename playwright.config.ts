@@ -23,7 +23,8 @@ export default defineConfig({
 
   use: {
     trace: 'on-first-retry',
-    screenshot: 'only-on-failure',
+    // Evidence for every UI test (passing ones too); API tests have no page, their evidence is the report's steps.
+    screenshot: 'on',
     video: 'retain-on-failure',
     actionTimeout: 20_000,
     navigationTimeout: 60_000,
@@ -31,9 +32,17 @@ export default defineConfig({
 
   projects: [
     {
+      // Logs in once and saves the browser session for every UI test.
+      name: 'setup',
+      testDir: './tests/ui',
+      testMatch: /auth\.setup\.ts/,
+      use: { ...devices['Desktop Chrome'], baseURL: process.env.SF_INSTANCE_URL },
+    },
+    {
       name: 'ui',
       testDir: './tests/ui',
-      use: { ...devices['Desktop Chrome'], baseURL: process.env.SF_INSTANCE_URL },
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Chrome'], baseURL: process.env.SF_INSTANCE_URL, storageState: 'playwright/.auth/user.json' },
     },
     {
       name: 'api',

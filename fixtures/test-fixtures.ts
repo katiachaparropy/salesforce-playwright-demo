@@ -1,6 +1,6 @@
 import { test as base, APIRequestContext, expect } from '@playwright/test';
 import { SalesforceApi } from '../utils/salesforce-api';
-import { fetchSession, frontdoorUrl, SalesforceSession } from '../utils/salesforce-auth';
+import { fetchSession, SalesforceSession } from '../utils/salesforce-auth';
 import { cleanupByPrefix, uniquePrefix } from '../utils/test-data';
 import { LeadPage } from '../pages/LeadPage';
 import { LeadConvertPage } from '../pages/LeadConvertPage';
@@ -54,16 +54,10 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     expect(problems, `Cleanup left records behind for ${prefix}`).toEqual([]);
   },
 
-  // UI: skip the login screen by exchanging the access token for a browser session (frontdoor.jsp).
+  // UI: the saved session (see tests/ui/auth.setup.ts) is already loaded; open Lightning so relative URLs resolve.
   page: async ({ page, session }, use) => {
-    await page.goto(frontdoorUrl(session, '/lightning/page/home'));
-    try {
-      await page.waitForURL(/lightning\.force\.com\/lightning\//, { timeout: 60_000 });
-    } catch {
-      // Report where frontdoor ended up (path only: the URL query may carry the session id).
-      const here = new URL(page.url());
-      throw new Error(`frontdoor login did not reach Lightning. Stuck at ${here.origin}${here.pathname} (title: "${await page.title()}")`);
-    }
+    await page.goto(`${session.instanceUrl}/lightning/page/home`);
+    await page.waitForURL(/lightning\.force\.com\/lightning\//, { timeout: 60_000 });
     await use(page);
   },
 

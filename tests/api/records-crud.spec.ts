@@ -49,10 +49,11 @@ test.describe('Records CRUD via REST API', () => {
     expect((await res.json())[0].errorCode).toBe('INVALID_FIELD');
   });
 
-  test('rejects an invalid picklist value', async ({ sf, prefix }) => {
-    const res = await sf.createRaw('Opportunity', { ...buildOpportunity(prefix, ''), AccountId: undefined, StageName: 'Not A Stage' });
+  test('rejects a malformed email address', async ({ sf, prefix }) => {
+    const res = await sf.createRaw('Lead', buildLead(prefix, { Email: 'not-an-email' }));
     const body = await res.json();
     expect(res.status(), JSON.stringify(body)).toBe(400);
-    expect(body[0].errorCode, JSON.stringify(body)).toBe('INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST');
+    expect(body[0].errorCode, JSON.stringify(body)).toBe('INVALID_EMAIL_ADDRESS');
+    expect(body[0].fields).toContain('Email');
   });
 });

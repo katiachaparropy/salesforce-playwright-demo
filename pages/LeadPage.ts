@@ -11,6 +11,8 @@ export interface LeadFormData {
 
 export class LeadPage extends BasePage {
   readonly dialog: Locator;
+  /** Red "We hit a snag" popover shown when saving fails validation. */
+  readonly errorBanner: Locator;
   readonly lastName: Locator;
   readonly firstName: Locator;
   readonly company: Locator;
@@ -22,7 +24,8 @@ export class LeadPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.dialog = page.getByRole('dialog');
+    this.dialog = page.getByRole('dialog', { name: 'New Lead' });
+    this.errorBanner = page.getByRole('dialog', { name: 'We hit a snag.' });
     this.lastName = this.dialog.getByRole('textbox', { name: 'Last Name' });
     this.firstName = this.dialog.getByRole('textbox', { name: 'First Name' });
     this.company = this.dialog.getByRole('textbox', { name: 'Company' });
@@ -51,7 +54,7 @@ export class LeadPage extends BasePage {
     await this.openNewLeadForm();
     await this.fillForm(data);
     await this.saveButton.click();
-    await this.page.waitForURL(/\/lightning\/r\/Lead\/[a-zA-Z0-9]{15,18}\/view/);
+    await this.page.waitForURL(/\/lightning\/r\/(?:Lead\/)?00Q[a-zA-Z0-9]{12,15}\/view/);
     return this.recordIdFromUrl();
   }
 

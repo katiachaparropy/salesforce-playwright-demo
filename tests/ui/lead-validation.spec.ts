@@ -7,6 +7,7 @@ test.describe('Lead form validation', () => {
 
     // Last Name and Company are required on Lead.
     await expect(leadPage.requiredFieldErrors).toHaveCount(2);
+    await expect(leadPage.errorBanner).toBeVisible();
     await expect(leadPage.dialog).toBeVisible();
     await expect(page).not.toHaveURL(/\/lightning\/r\/Lead\//);
   });
@@ -20,11 +21,14 @@ test.describe('Lead form validation', () => {
     await expect(leadPage.company).toHaveAttribute('aria-invalid', 'true');
   });
 
-  test('rejects a malformed email address', async ({ leadPage, prefix }) => {
+  test('rejects a malformed email address', async ({ leadPage, page, prefix }) => {
     await leadPage.openNewLeadForm();
     await leadPage.fillForm({ lastName: `${prefix} Lead`, company: `${prefix} Co`, email: 'not-an-email' });
     await leadPage.saveButton.click();
 
-    await expect(leadPage.dialog.getByText(/Email: invalid email address/i)).toBeVisible();
+    // Wording varies by release, so assert the behavior: the field is flagged and nothing is saved.
+    await expect(leadPage.email).toHaveAttribute('aria-invalid', 'true');
+    await expect(leadPage.dialog).toBeVisible();
+    await expect(page).not.toHaveURL(/\/lightning\/r\//);
   });
 });
