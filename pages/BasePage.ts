@@ -7,7 +7,7 @@ export abstract class BasePage {
     this.spinner = page.locator('lightning-spinner, .slds-spinner_container');
   }
 
-  /** Navigates relative to the current origin: after frontdoor login the app lives on *.lightning.force.com. */
+  /** Navigates relative to the current origin: Lightning lives on *.lightning.force.com. */
   async open(path: string): Promise<void> {
     await this.page.goto(new URL(path, this.page.url()).toString());
   }

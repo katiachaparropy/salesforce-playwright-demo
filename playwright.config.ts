@@ -31,9 +31,17 @@ export default defineConfig({
 
   projects: [
     {
+      // Logs in once and saves the browser session for every UI test.
+      name: 'setup',
+      testDir: './tests/ui',
+      testMatch: /auth\.setup\.ts/,
+      use: { ...devices['Desktop Chrome'], baseURL: process.env.SF_INSTANCE_URL },
+    },
+    {
       name: 'ui',
       testDir: './tests/ui',
-      use: { ...devices['Desktop Chrome'], baseURL: process.env.SF_INSTANCE_URL },
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Chrome'], baseURL: process.env.SF_INSTANCE_URL, storageState: 'playwright/.auth/user.json' },
     },
     {
       name: 'api',
