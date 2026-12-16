@@ -39,8 +39,12 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      - name: Run tests
-        run: npx playwright test
+      - name: Run API tests
+        run: npx playwright test --project=api
+
+      - name: Run UI tests
+        if: ${{ !cancelled() }}
+        run: npx playwright test --project=ui
 
       - name: Upload HTML report
         if: ${{ !cancelled() }}
