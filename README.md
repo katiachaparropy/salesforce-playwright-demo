@@ -19,7 +19,7 @@ Built by **Katia Chaparro**, QA Engineer, to show how I structure maintainable S
 
 ## Key design decisions
 
-- **No MFA prompts in CI.** API tests authenticate with the **OAuth 2.0 Client Credentials** flow (External Client App). UI tests log in **once** in a `setup` project with a dedicated automation user (the one-time MFA code is generated from the authenticator secret via `otplib`), save the browser session with `storageState`, and reuse it in every test. Salesforce does not allow Client Credentials tokens to open the browser UI (they are always issued with the `api` scope only), so the UI uses a separate session.
+- **Unattended login, MFA included.** API tests authenticate with the **OAuth 2.0 Client Credentials** flow (External Client App). UI tests log in **once** in a `setup` project with a dedicated automation user (the one-time MFA code is generated from the authenticator secret via `otplib`), save the browser session with `storageState`, and reuse it in every test. Salesforce does not allow Client Credentials tokens to open the browser UI (they are always issued with the `api` scope only), so the UI uses a separate session.
 - **Isolated test data.** Every test gets a unique prefix (`QA-<timestamp>-<random>`) and creates its own records. After each test, everything with that prefix is deleted (including records created by the UI, such as those from a lead conversion), so parallel and repeated runs never collide and the org stays clean.
 - **Resilient Lightning selectors.** Accessible roles and labels (`getByRole`, `getByLabel`) and explicit waits; no fixed sleeps.
 - **UI results verified through the API** (SOQL / REST), which is faster and more reliable than reading values off the page.
@@ -56,7 +56,7 @@ Built by **Katia Chaparro**, QA Engineer, to show how I structure maintainable S
 SF_INSTANCE_URL=https://<your-domain>.my.salesforce.com
 SF_CLIENT_ID=<consumer key>
 SF_CLIENT_SECRET=<consumer secret>
-SF_USERNAME=<automation user>
+SF_USERNAME=<Salesforce username of the UI test user>
 SF_PASSWORD=<its password>
 ```
 
