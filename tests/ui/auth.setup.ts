@@ -11,6 +11,10 @@ const authFile = 'playwright/.auth/user.json';
 setup('log in and save session', async ({ page }) => {
   await page.goto(`${requireEnv('SF_INSTANCE_URL')}/`);
   await page.locator('#username').fill(requireEnv('SF_USERNAME'));
+  // Identifier-first login: the password field only appears after the username step. Classic login shows it already.
+  if (!(await page.locator('#password').isVisible())) {
+    await page.locator('#Login').click();
+  }
   try {
     await page.locator('#password').fill(requireEnv('SF_PASSWORD'), { timeout: 20_000 });
   } catch {
@@ -19,7 +23,7 @@ setup('log in and save session', async ({ page }) => {
     const buttons = await page.getByRole('button').allInnerTexts();
     const links = await page.getByRole('link').allInnerTexts();
     const body = (await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 300);
-    throw new Error(`Password field not found at ${here.origin}${here.pathname} (title: "${await page.title()}"). ` +
+    throw new Error(`Password step not reached. Stopped at ${here.origin}${here.pathname} (title: "${await page.title()}"). ` +
       `Buttons: ${JSON.stringify(buttons)}. Links: ${JSON.stringify(links.slice(0, 8))}. Text: "${body}"`);
   }
   await page.locator('#Login').click();
