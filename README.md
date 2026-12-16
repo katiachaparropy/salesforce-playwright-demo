@@ -19,7 +19,7 @@ Built by **Katia Chaparro**, QA Engineer, to show how I structure maintainable S
 
 ## Key design decisions
 
-- **No MFA prompts in CI.** API tests authenticate with the **OAuth 2.0 Client Credentials** flow (External Client App). UI tests log in **once** in a `setup` project with a dedicated automation user (the one-time MFA code is generated from the authenticator secret via `otplib`), save the browser session with `storageState`, and reuse it in every test. Salesforce does not allow Client Credentials tokens to open the browser UI (they are always issued with the `api` scope only), so the UI uses a separate session.
+- **No login screen, no MFA.** API tests authenticate with the **OAuth 2.0 Client Credentials** flow. UI tests use the **JWT Bearer** flow: the test signs a short-lived JWT with a private key and exchanges it for a token that carries the `web`/`full` scopes, which is then injected into the browser through `frontdoor.jsp`. No password and no MFA prompt. (Client Credentials tokens are always issued with the `api` scope only, so they cannot open the UI.)
 - **Isolated test data.** Every test gets a unique prefix (`QA-<timestamp>-<random>`) and creates its own records. After each test, everything with that prefix is deleted (including records created by the UI, such as those from a lead conversion), so parallel and repeated runs never collide and the org stays clean.
 - **Resilient Lightning selectors.** Accessible roles and labels (`getByRole`, `getByLabel`) and explicit waits; no fixed sleeps.
 - **UI results verified through the API** (SOQL / REST), which is faster and more reliable than reading values off the page.
@@ -56,11 +56,11 @@ Built by **Katia Chaparro**, QA Engineer, to show how I structure maintainable S
 SF_INSTANCE_URL=https://<your-domain>.my.salesforce.com
 SF_CLIENT_ID=<consumer key>
 SF_CLIENT_SECRET=<consumer secret>
-SF_USERNAME=<automation user>
-SF_PASSWORD=<its password>
+SF_USERNAME=<pre-authorized Salesforce username>
+SF_JWT_PRIVATE_KEY=<PEM private key matching the certificate uploaded to the app>
 ```
 
-If the user is enrolled in MFA, also set `SF_MFA_SECRET` (the authenticator app's secret key, not the QR). Dev/sandbox orgs only.
+The app must have **JWT Bearer flow** enabled with the matching certificate uploaded, and the user must be pre-authorized (profile or permission set selected in the app's policies).
 
 3. Install and run:
 
@@ -79,7 +79,7 @@ npm run report        # open the HTML report
 
 ## CI
 
-The workflow runs on every push. Add these **repository secrets** (Settings → Secrets and variables → Actions): `SF_INSTANCE_URL`, `SF_CLIENT_ID`, `SF_CLIENT_SECRET`, `SF_USERNAME`, `SF_PASSWORD` and, if the user has MFA, `SF_MFA_SECRET`. The HTML report is uploaded as the `playwright-report` artifact.
+The workflow runs on every push. Add these **repository secrets** (Settings → Secrets and variables → Actions): `SF_INSTANCE_URL`, `SF_CLIENT_ID`, `SF_CLIENT_SECRET`, `SF_USERNAME`, `SF_JWT_PRIVATE_KEY`. The HTML report is uploaded as the `playwright-report` artifact.
 
 ## Contact
 

@@ -4,5 +4,8 @@ playwright-report/
 blob-report/
 playwright/.cache/
 playwright/.auth/
+*.key
+*.crt
+*.pem
 .env
 playwright.sandbox.config.ts
