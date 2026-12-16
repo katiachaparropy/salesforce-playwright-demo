@@ -1,5 +1,5 @@
 /** Reads a required environment variable and fails with an actionable message (never prints values). */
-export function requireEnv(name: 'SF_INSTANCE_URL' | 'SF_CLIENT_ID' | 'SF_CLIENT_SECRET' | 'SF_USERNAME' | 'SF_PASSWORD'): string {
+export function requireEnv(name: 'SF_INSTANCE_URL' | 'SF_CLIENT_ID' | 'SF_CLIENT_SECRET' | 'SF_USERNAME' | 'SF_PASSWORD' | 'SF_MFA_SECRET'): string {
   const value = process.env[name]?.trim();
   if (!value) {
     throw new Error(

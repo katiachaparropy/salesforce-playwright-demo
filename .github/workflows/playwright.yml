@@ -16,6 +16,7 @@ jobs:
       SF_CLIENT_SECRET: ${{ secrets.SF_CLIENT_SECRET }}
       SF_USERNAME: ${{ secrets.SF_USERNAME }}
       SF_PASSWORD: ${{ secrets.SF_PASSWORD }}
+      SF_MFA_SECRET: ${{ secrets.SF_MFA_SECRET }}
     steps:
       - uses: actions/checkout@v4
 
